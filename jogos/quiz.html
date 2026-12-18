@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Master - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>❓ Quiz Master</h1>
+
+  <div class="quiz-container" id="tela-inicio">
+    <h3>1. Dificuldade</h3>
+    <div class="seletor-dificuldade">
+      <button onclick="setDificuldade('facil', 20, this)">Fácil (20s)</button>
+      <button class="ativo" onclick="setDificuldade('normal', 15, this)">Normal (15s)</button>
+      <button onclick="setDificuldade('dificil', 10, this)">Difícil (10s)</button>
+    </div>
+
+    <h3>2. Categoria</h3>
+    <div class="categorias">
+      <button class="cat-btn ativa" onclick="setCategoria('geral', this)">🌍 Gerais</button>
+      <button class="cat-btn" onclick="setCategoria('atualidades', this)">📰 Atualidades</button>
+      <button class="cat-btn" onclick="setCategoria('exatas', this)">📐 Exatas</button>
+      <button class="cat-btn" onclick="setCategoria('soma', this)">➕ Soma Rápida</button>
+    </div>
+
+    <p>Recorde Atual: <strong id="rec-display">0</strong> pts</p>
+    <button class="botao" onclick="comecarJogo()">INICIAR DESAFIO ▶</button>
+  </div>
+
+  <div class="quiz-container oculto" id="tela-jogo">
+    <div class="hud-quiz">
+      <span>Questão: <strong id="num-q">1</strong>/10</span>
+      <span id="combo-txt">Combo: 1x</span>
+      <span>Pontos: <strong id="pontos-txt">0</strong></span>
+    </div>
+    <div class="barra-tempo-bg"><div class="barra-tempo" id="barra-tempo"></div></div>
+    <div class="pergunta-box" id="pergunta-txt"></div>
+    <div class="opcoes-grid" id="opcoes-box"></div>
+  </div>
+
+  <div class="quiz-container oculto" id="tela-fim">
+    <h2>🏁 Desafio Concluído!</h2>
+    <p>Pontuação Final: <strong id="final-pontos">0</strong></p>
+    <p id="msg-recorde"></p>
+    <button class="botao" onclick="voltarMenu()">Jogar Novamente</button>
+  </div>
+
+  <script src="quiz.js"></script>
+</body>
+</html>

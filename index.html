@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pocket Arcade Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="barra-idiomas">
+    <button class="btn-lang ativo" onclick="mudarIdioma('pt', this)">🇧🇷 PT</button>
+    <button class="btn-lang" onclick="mudarIdioma('en', this)">🇺🇸 EN</button>
+    <button class="btn-lang" onclick="mudarIdioma('es', this)">🇪🇸 ES</button>
+  </div>
+
+  <div class="layout-arcade">
+    <aside class="painel-lateral">
+      <h3 id="lbl-cartuchos">📼 Cartuchos</h3>
+      <ul class="lista-cartuchos" id="lista-cartuchos"></ul>
+    </aside>
+
+    <main class="console">
+      <div class="alto-falantes"><span></span><span></span><span></span><span></span></div>
+      <div class="moldura-tela">
+        <div class="status-bar">
+          <div class="led-bateria"><span></span> BATTERY</div>
+          <div id="relogio">12:00</div>
+        </div>
+        <div class="tela">
+          <div class="scanlines"></div>
+          <canvas id="demoCanvas" width="260" height="75"></canvas>
+          <div id="carrossel"></div>
+          <div class="indicadores" id="indicadores"></div>
+        </div>
+        <div class="marca-console">POCKET ARCADE <span>PRO</span></div>
+      </div>
+
+      <!-- Controles Simplificados: Apenas Sobe, Desce e Play -->
+      <div class="controles-simples">
+        <div class="setas-verticais">
+          <button class="btn-seta" onclick="mudarJogo(-1)" title="Subir">▲</button>
+          <button class="btn-seta" onclick="mudarJogo(1)" title="Descer">▼</button>
+        </div>
+
+        <button class="btn-play-grande" onclick="iniciarJogo()">▶ PLAY</button>
+      </div>
+    </main>
+
+    <aside class="painel-lateral">
+      <h3 id="lbl-recordes">🏆 Recordes</h3>
+      <div class="box-recorde"><span>🍄 Super Pulo:</span><strong id="rec-pulo">0 pts</strong></div>
+      <div class="box-recorde"><span>🐍 Snake:</span><strong id="rec-snake">0 pts</strong></div>
+      <div class="box-recorde"><span>🚀 Invasores:</span><strong id="rec-espaco">0 pts</strong></div>
+      <div class="box-recorde"><span>❓ Quiz Master:</span><strong id="rec-quiz">0 pts</strong></div>
+      <div class="box-recorde"><span>🏎️ Neon Drift:</span><strong id="rec-corrida">--:--</strong></div>
+      <div class="guia-teclas">
+        <h4 id="lbl-atalhos">⌨️ Atalhos</h4>
+        <p id="lbl-nav"><strong>▲ / ▼</strong> Escolher jogo</p>
+        <p id="lbl-ini"><strong>Enter</strong> Jogar</p>
+      </div>
+    </aside>
+  </div>
+   <script src="app.js"></script>
+</body>
+
+</html>

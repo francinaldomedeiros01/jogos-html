@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Conquista Galáctica - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .hud-espaco {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 520px;
+      width: 100%;
+      background: #141422;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid #35354a;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .planetas-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .btn-planeta {
+      padding: 6px 10px;
+      background: #1e1e2f;
+      border: 2px solid #42425c;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-planeta.ativo { background: #d81b60; border-color: #ff80ab; }
+    .btn-planeta:disabled { opacity: 0.4; cursor: not-allowed; }
+    canvas {
+      background: #04060c;
+      border: 3px solid #d81b60;
+      border-radius: 12px;
+      display: block;
+      margin: 6px auto;
+      max-width: 100%;
+      box-shadow: 0 0 30px rgba(216, 27, 96, 0.4);
+    }
+    .touch-space {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 10px;
+      gap: 10px;
+      user-select: none;
+    }
+    .touch-space button {
+      padding: 15px 22px;
+      background: #252536;
+      border: 2px solid #d81b60;
+      color: #fff;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .touch-space button:active { background: #d81b60; }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🚀 Conquista Galáctica</h1>
+
+  <div class="hud-espaco">
+    <span>🪐 Planeta: <strong id="nome-planeta">Marte</strong></span>
+    <span>👾 Fase: <strong id="onda-txt">1</strong></span>
+    <span>🪙 Pontos: <strong id="pontos" style="color:#ffd600">0</strong></span>
+    <span>🏆 Recorde: <strong id="recorde" style="color:#00e676">0</strong></span>
+  </div>
+
+  <div class="planetas-bar" id="menu-planetas">
+    <button class="btn-planeta ativo" id="btn-p-0" onclick="selecionarPlaneta(0)">🔴 Marte</button>
+    <button class="btn-planeta" id="btn-p-1" onclick="selecionarPlaneta(1)" disabled>🔒 Saturno</button>
+    <button class="btn-planeta" id="btn-p-2" onclick="selecionarPlaneta(2)" disabled>🔒 Nebulosa</button>
+    <button class="btn-planeta" id="btn-p-3" onclick="selecionarPlaneta(3)" disabled>🔒 Draconis</button>
+  </div>
+
+  <div class="seletor-dificuldade">
+    <button onclick="setDif(1.5, 0.018, this)">Fácil</button>
+    <button class="ativo" onclick="setDif(2.3, 0.032, this)">Normal</button>
+    <button onclick="setDif(3.4, 0.052, this)">Difícil</button>
+  </div>
+
+  <div id="msg-espaco" class="banner-status oculto"></div>
+  <canvas id="espacoCanvas" width="460" height="450"></canvas>
+
+  <div class="touch-space">
+    <div style="display:flex; gap:10px;">
+      <button id="btn-esq">◀</button>
+      <button id="btn-dir">▶</button>
+    </div>
+    <button id="btn-tiro" style="background:#d81b60; flex:1;">▲ ATIRAR (Seta Cima)</button>
+  </div>
+  <button class="botao" onclick="reiniciarPlaneta()">Reiniciar Planeta</button>
+
+  <script src="espaco.js"></script>
+</body>
+</html>

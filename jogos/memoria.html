@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memória Pro - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .tabuleiro { display: grid; gap: 8px; justify-content: center; margin: 15px auto; max-width: 520px; }
+    .carta { width: 68px; height: 68px; background: #6200ea; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; user-select: none; transition: 0.2s; }
+    .carta.virada { background: #2c2c3a; border: 2px solid #bb86fc; }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🧠 Memória Pro</h1>
+  <div class="seletor-dificuldade">
+    <button onclick="setMultTempo(1.4, this)">Fácil (+Tempo)</button>
+    <button class="ativo" onclick="setMultTempo(1.0, this)">Normal</button>
+    <button onclick="setMultTempo(0.7, this)">Difícil (-Tempo)</button>
+  </div>
+  <p>Nível: <strong id="nivel">1</strong> | Tempo: <strong id="tempo" style="color:#ffd600">45</strong>s</p>
+  <p id="status">Encontre todos os pares antes do tempo acabar!</p>
+  <div class="tabuleiro" id="tabuleiro"></div>
+  <button class="botao" onclick="resetarTudo()">Reiniciar do Nível 1</button>
+
+  <script>
+    const todosEmojis = ['🚀','🍕','🐶','🎸','👾','⚽','💎','🌵','🦊','🍩','⚡','🎯','👑','🌈','🔥','🍀'];
+    const niveis = [
+      { pares: 6, cols: 4, segs: 40 },
+      { pares: 8, cols: 4, segs: 55 },
+      { pares: 10, cols: 5, segs: 70 },
+      { pares: 12, cols: 6, segs: 85 }
+    ];
+
+    let nivelAtual = 0, multTempo = 1.0, tempoRestante = 40, timer = null;
+    let viradas = [], travado = false, paresEncontrados = 0;
+
+    function setMultTempo(m, btn) {
+      multTempo = m;
+      document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      resetarTudo();
+    }
+
+    function resetarTudo() { nivelAtual = 0; iniciarNivel(); }
+
+    function iniciarNivel() {
+      clearInterval(timer);
+      const cfg = niveis[Math.min(nivelAtual, niveis.length - 1)];
+      paresEncontrados = 0; viradas = []; travado = false;
+      tempoRestante = Math.round(cfg.segs * multTempo);
+
+      document.getElementById('nivel').innerText = nivelAtual + 1;
+      document.getElementById('tempo').innerText = tempoRestante;
+      document.getElementById('status').innerText = `Encontre os ${cfg.pares} pares!`;
+
+      const selecionados = todosEmojis.slice(0, cfg.pares);
+      const baralho = [...selecionados, ...selecionados].sort(() => Math.random() - 0.5);
+
+      const tab = document.getElementById('tabuleiro');
+      tab.style.gridTemplateColumns = `repeat(${cfg.cols}, 68px)`;
+      tab.innerHTML = '';
+
+      baralho.forEach(emoji => {
+        const div = document.createElement('div');
+        div.className = 'carta';
+        div.dataset.valor = emoji;
+        div.onclick = () => virarCarta(div, cfg.pares);
+        tab.appendChild(div);
+      });
+
+      timer = setInterval(() => {
+        tempoRestante--;
+        document.getElementById('tempo').innerText = tempoRestante;
+        if (tempoRestante <= 0) {
+          clearInterval(timer);
+          travado = true;
+          document.getElementById('status').innerText = '⏰ Tempo esgotado! Clique em Reiniciar.';
+        }
+      }, 1000);
+    }
+
+    function virarCarta(carta, totalPares) {
+      if (travado || carta.classList.contains('virada')) return;
+      carta.classList.add('virada');
+      carta.innerText = carta.dataset.valor;
+      viradas.push(carta);
+
+      if (viradas.length === 2) {
+        travado = true;
+        setTimeout(() => {
+          if (viradas[0].dataset.valor === viradas[1].dataset.valor) {
+            paresEncontrados++;
+            if (paresEncontrados === totalPares) {
+              clearInterval(timer);
+              document.getElementById('status').innerText = '🎉 Nível concluído! Preparando mais peças...';
+              setTimeout(() => { nivelAtual++; iniciarNivel(); }, 1300);
+            }
+          } else {
+            viradas.forEach(c => { c.classList.remove('virada'); c.innerText = ''; });
+          }
+          viradas = []; travado = false;
+        }, 600);
+      }
+    }
+    iniciarNivel();
+  </script>
+</body>
+</html>

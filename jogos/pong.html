@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Pong Retrô</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>canvas { background: #1e1e1e; border: 3px solid #03dac6; border-radius: 8px; display: block; margin: 15px auto; max-width: 100%; }</style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🏓 Pong Retrô</h1>
+  <div class="seletor-dificuldade">
+    <button onclick="setNivel(3, 0.04, this)">Fácil</button>
+    <button class="ativo" onclick="setNivel(4.5, 0.08, this)">Normal</button>
+    <button onclick="setNivel(6.5, 0.14, this)">Difícil</button>
+  </div>
+  <p>Você: <strong id="p1">0</strong> x CPU: <strong id="p2">0</strong></p>
+  <canvas id="pong" width="500" height="300"></canvas>
+
+  <script>
+    const cvs = document.getElementById('pong'), ctx = cvs.getContext('2d');
+    let p1Y = 110, p2Y = 110, bx = 250, by = 150, velBase = 4.5, vx = 4.5, vy = 3, ia = 0.08, s1 = 0, s2 = 0;
+
+    function setNivel(v, reflexo, btn) {
+      velBase = v; ia = reflexo; s1 = 0; s2 = 0;
+      document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      resetBola();
+    }
+
+    cvs.addEventListener('mousemove', e => {
+      const rect = cvs.getBoundingClientRect();
+      p1Y = e.clientY - rect.top - 40;
+    });
+
+    function desenhar() {
+      ctx.clearRect(0, 0, 500, 300);
+      ctx.fillStyle = '#03dac6'; ctx.fillRect(10, p1Y, 10, 80);
+      ctx.fillStyle = '#bb86fc'; ctx.fillRect(480, p2Y, 10, 80);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
+
+      bx += vx; by += vy;
+      p2Y += (by - (p2Y + 40)) * ia;
+
+      if (by < 8 || by > 292) vy = -vy;
+      if (bx < 25 && by > p1Y && by < p1Y + 80) vx = Math.abs(velBase);
+      if (bx > 475 && by > p2Y && by < p2Y + 80) vx = -Math.abs(velBase);
+
+      if (bx < 0) { s2++; resetBola(); }
+      if (bx > 500) { s1++; resetBola(); }
+      document.getElementById('p1').innerText = s1;
+      document.getElementById('p2').innerText = s2;
+      requestAnimationFrame(desenhar);
+    }
+
+    function resetBola() { bx = 250; by = 150; vx = (Math.random() > 0.5 ? 1 : -1) * velBase; }
+    desenhar();
+  </script>
+</body>
+</html>

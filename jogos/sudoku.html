@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudoku - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .grade-sudoku {
+      display: grid;
+      grid-template-columns: repeat(9, 36px);
+      margin: 15px auto;
+      justify-content: center;
+      border: 2px solid #bb86fc;
+      width: fit-content;
+      background: #1e1e1e;
+    }
+    .grade-sudoku input {
+      width: 36px;
+      height: 36px;
+      text-align: center;
+      font-size: 1.15rem;
+      background: #1e1e1e;
+      color: #fff;
+      border: 1px solid #333;
+      outline: none;
+    }
+    .grade-sudoku input:focus {
+      background: #2a2a40;
+    }
+    .grade-sudoku input:disabled {
+      background: #2c2c3a;
+      color: #03dac6;
+      font-weight: bold;
+    }
+    .grade-sudoku input:nth-child(3n) {
+      border-right: 2px solid #bb86fc;
+    }
+    .grade-sudoku input:nth-child(9n) {
+      border-right: none;
+    }
+    .borda-baixo {
+      border-bottom: 2px solid #bb86fc !important;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🔢 Sudoku</h1>
+
+  <div class="seletor-dificuldade">
+    <button onclick="gerar(24, this)">Fácil</button>
+    <button class="ativo" onclick="gerar(38, this)">Normal</button>
+    <button onclick="gerar(52, this)">Difícil</button>
+  </div>
+
+  <div id="msg-sudoku" class="banner-status">Preencha os espaços vazios com números de 1 a 9</div>
+  <div class="grade-sudoku" id="tabuleiro"></div>
+  <button class="botao" onclick="verificar()">Verificar Solução</button>
+
+  <script>
+    const linhasBase = [
+      "534678912",
+      "672195348",
+      "198342567",
+      "859761423",
+      "426853791",
+      "713924856",
+      "961537284",
+      "287419635",
+      "345286179"
+    ];
+    const solucao = linhasBase.map(linha => linha.split('').map(Number));
+
+    function gerar(vazios, btn) {
+      if (btn) {
+        document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+      }
+      const tab = document.getElementById('tabuleiro');
+      const msg = document.getElementById('msg-sudoku');
+      tab.innerHTML = '';
+      msg.className = 'banner-status';
+      msg.innerText = 'Preencha os espaços vazios (1 a 9)';
+
+      const ocultar = new Set();
+      while (ocultar.size < vazios) {
+        ocultar.add(Math.floor(Math.random() * 81));
+      }
+
+      for (let i = 0; i < 81; i++) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 1;
+        inp.inputMode = 'numeric';
+
+        if (r === 2 || r === 5) inp.classList.add('borda-baixo');
+        if (!ocultar.has(i)) {
+          inp.value = solucao[r][c];
+          inp.disabled = true;
+        }
+        inp.oninput = () => {
+          inp.value = inp.value.replace(/[^1-9]/g, '');
+          inp.style.borderColor = '#333';
+        };
+        tab.appendChild(inp);
+      }
+    }
+
+    function verificar() {
+      const inputs = document.querySelectorAll('#tabuleiro input');
+      const msg = document.getElementById('msg-sudoku');
+      let correto = true;
+
+      inputs.forEach((inp, idx) => {
+        const r = Math.floor(idx / 9);
+        const c = idx % 9;
+        if (parseInt(inp.value, 10) !== solucao[r][c]) {
+          correto = false;
+          if (!inp.disabled) inp.style.borderColor = '#ff5252';
+        } else if (!inp.disabled) {
+          inp.style.borderColor = '#00e676';
+        }
+      });
+
+      msg.className = correto ? 'banner-status' : 'banner-status erro';
+      msg.innerText = correto ? '🏆 Parabéns! Sudoku completo!' : '❌ Há números errados ou vazios destacados em vermelho!';
+    }
+
+    gerar(38);
+  </script>
+</body>
+</html>

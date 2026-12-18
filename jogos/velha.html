@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo da Velha - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(3, 95px);
+      gap: 8px;
+      justify-content: center;
+      margin: 15px auto;
+    }
+    .celula {
+      width: 95px;
+      height: 95px;
+      background: #1e1e2f;
+      border: 2px solid #42425c;
+      font-size: 2.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .celula:hover {
+      background: #2c2c44;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>❌⭕ Jogo da Velha</h1>
+
+  <div class="seletor-dificuldade">
+    <button onclick="setModo('facil', this)">🤖 Robô Fácil</button>
+    <button class="ativo" onclick="setModo('normal', this)">🤖 Robô Normal</button>
+    <button onclick="setModo('dificil', this)">🤖 Robô Difícil</button>
+    <button onclick="setModo('2p', this)">👥 2 Jogadores</button>
+  </div>
+
+  <div id="turno" class="banner-status">Sua vez (X)</div>
+  <div class="grade" id="grade"></div>
+  <button class="botao" onclick="resetar()">Nova Partida</button>
+
+  <script>
+    let modo = 'normal';
+    let jogador = 'X';
+    let ativo = true;
+    let travado = false;
+    let estado = ['', '', '', '', '', '', '', '', ''];
+
+    const vitorias = [, [3, 4, 5], [6, 7, 8],
+, [1, 4, 7], [2, 5, 8],
+, [2, 4, 6]
+    ];
+
+    function setModo(m, btn) {
+      modo = m;
+      document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      resetar();
+    }
+
+    function desenhar() {
+      const grade = document.getElementById('grade');
+      grade.innerHTML = '';
+      estado.forEach((val, i) => {
+        const div = document.createElement('div');
+        div.className = 'celula';
+        div.innerText = val;
+        div.onclick = () => jogar(i);
+        grade.appendChild(div);
+      });
+    }
+
+    function checarVitoria(tab, p) {
+      return vitorias.some(c => tab[c[0]] === p && tab[c[1]] === p && tab[c[2]] === p);
+    }
+
+    function jogar(i) {
+      if (!ativo || travado || estado[i] !== '') return;
+
+      estado[i] = jogador;
+      desenhar();
+
+      if (verificarFim(jogador)) return;
+
+      jogador = jogador === 'X' ? 'O' : 'X';
+
+      if (modo !== '2p' && jogador === 'O') {
+        travado = true;
+        document.getElementById('turno').innerText = '🤖 Robô pensando...';
+        setTimeout(jogadaRobo, 350);
+      } else {
+        document.getElementById('turno').innerText = `Vez do jogador: ${jogador}`;
+      }
+    }
+
+    function jogadaRobo() {
+      if (!ativo) return;
+
+      const livres = [];
+      for (let i = 0; i < 9; i++) {
+        if (estado[i] === '') livres.push(i);
+      }
+      if (livres.length === 0) return;
+
+      let escolha;
+      if (modo === 'facil') {
+        escolha = livres[Math.floor(Math.random() * livres.length)];
+      } else if (modo === 'normal') {
+        escolha = acharJogadaVencedora('O');
+        if (escolha === null) escolha = acharJogadaVencedora('X');
+        if (escolha === null) escolha = livres[Math.floor(Math.random() * livres.length)];
+      } else {
+        escolha = acharJogadaVencedora('O');
+        if (escolha === null) escolha = acharJogadaVencedora('X');
+        if (escolha === null && estado[4] === '') escolha = 4;
+        if (escolha === null) escolha = livres[Math.floor(Math.random() * livres.length)];
+      }
+
+      estado[escolha] = 'O';
+      desenhar();
+      travado = false;
+
+      if (!verificarFim('O')) {
+        jogador = 'X';
+        document.getElementById('turno').innerText = 'Sua vez (X)';
+      }
+    }
+
+    function acharJogadaVencedora(simbolo) {
+      for (let i = 0; i < 9; i++) {
+        if (estado[i] === '') {
+          estado[i] = simbolo;
+          const ganhou = checarVitoria(estado, simbolo);
+          estado[i] = '';
+          if (ganhou) return i;
+        }
+      }
+      return null;
+    }
+
+    function verificarFim(p) {
+      const msg = document.getElementById('turno');
+      if (checarVitoria(estado, p)) {
+        ativo = false;
+        travado = false;
+        msg.innerText = p === 'X' ? '🏆 Vitória do Jogador X!' : (modo === '2p' ? '🏆 Vitória do Jogador O!' : '🤖 O Robô venceu!');
+        msg.className = p === 'X' ? 'banner-status' : 'banner-status erro';
+        return true;
+      }
+      if (!estado.includes('')) {
+        ativo = false;
+        travado = false;
+        msg.innerText = '🤝 Empate!';
+        msg.className = 'banner-status';
+        return true;
+      }
+      return false;
+    }
+
+    function resetar() {
+      estado = ['', '', '', '', '', '', '', '', ''];
+      jogador = 'X';
+      ativo = true;
+      travado = false;
+      const msg = document.getElementById('turno');
+      msg.className = 'banner-status';
+      msg.innerText = modo === '2p' ? 'Vez do jogador: X' : 'Sua vez (X)';
+      desenhar();
+    }
+
+    desenhar();
+  </script>
+</body>
+</html>

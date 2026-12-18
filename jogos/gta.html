@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pocket GTA 3D - Cidade Viva</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .hud-gta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 860px;
+      width: 100%;
+      background: #141422;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 2px solid #ff6d00;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    .tela-3d-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      height: 480px;
+      border: 4px solid #000;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+      background: #0d131f;
+    }
+    #gtaCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    .hud-interno-topo {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(10, 12, 20, 0.84);
+      border-left: 4px solid #00e676;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      max-width: 440px;
+      text-align: left;
+      pointer-events: none;
+    }
+    .hud-interno-topo.alerta {
+      border-left-color: #ff1744;
+      color: #ff8a80;
+    }
+    /* Caixa de História Estilo GTA */
+    .caixa-dialogo {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86%;
+      background: rgba(8, 10, 18, 0.92);
+      border: 2px solid #ffd600;
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+    .caixa-dialogo.oculto { display: none; }
+    .retrato-npc {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: #263238;
+      border: 2px solid #ffd600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .hud-interno-base {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      background: rgba(10, 12, 20, 0.78);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      color: #cfd8dc;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🚔 Pocket GTA 3D: Cidade Viva</h1>
+
+  <div class="hud-gta">
+    <span>💵 <strong id="dinheiro" style="color:#00e676">$150</strong></span>
+    <span>🔫 <strong id="arma-atual" style="color:#00e5ff">Pistola 9mm</strong></span>
+    <span>⏱️ <strong id="tempo-missao">50s</strong></span>
+    <span>❤️ <strong id="vida-gta" style="color:#ff5252">100%</strong></span>
+  </div>
+
+  <div class="tela-3d-wrapper">
+    <canvas id="gtaCanvas" width="860" height="480"></canvas>
+
+    <div id="dica-flutuante" class="hud-interno-topo">
+      Clique na tela para girar com o mouse! Siga o feixe verde no céu.
+    </div>
+
+    <!-- História / Diálogo de Missão -->
+    <div id="caixa-historia" class="caixa-dialogo">
+      <div class="retrato-npc" id="npc-avatar">🕶️</div>
+      <div>
+        <strong id="npc-nome" style="color:#ffd600; font-size:0.9rem;">Big Tony (Chefe)</strong>
+        <p id="npc-fala" style="margin:3px 0 0; font-size:0.84rem; color:#fff;">
+          "Bem-vindo à cidade, novato! Pegue uma moto ou carro na rua e leve a encomenda até o ponto verde!"
+        </p>
+      </div>
+    </div>
+
+    <div class="hud-interno-base">
+      <strong>WASD:</strong> Mover &nbsp;|&nbsp; <strong>Mouse:</strong> Olhar &nbsp;|&nbsp; <strong>Clique:</strong> Atirar &nbsp;|&nbsp; <strong>E:</strong> Entrar/Sair Carro/Moto &nbsp;|&nbsp; <strong>B:</strong> Comprar Arma (na Loja Azul) &nbsp;|&nbsp; <strong>R:</strong> Reiniciar
+    </div>
+  </div>
+
+  <script src="gta.js"></script>
+</body>
+</html>

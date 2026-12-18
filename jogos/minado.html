@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campo Minado - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .campo { display: grid; grid-template-columns: repeat(8, 38px); gap: 4px; justify-content: center; margin: 15px auto; }
+    .bloco { width: 38px; height: 38px; background: #6200ea; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; cursor: pointer; }
+    .bloco.aberto { background: #2c2c3a; cursor: default; }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>💣 Campo Minado</h1>
+  <div class="seletor-dificuldade">
+    <button onclick="setBombas(6, this)">Fácil (6)</button>
+    <button class="ativo" onclick="setBombas(12, this)">Normal (12)</button>
+    <button onclick="setBombas(20, this)">Difícil (20)</button>
+  </div>
+  <div id="status" class="banner-status">Evite as bombas!</div>
+  <div class="campo" id="campo"></div>
+  <button class="botao" onclick="iniciar()">Novo Jogo</button>
+
+  <script>
+    let bombas = [], abertos = 0, fim = false, qtdBombas = 12;
+
+    function setBombas(qtd, btn) {
+      qtdBombas = qtd;
+      document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      iniciar();
+    }
+
+    function iniciar() {
+      const campo = document.getElementById('campo');
+      const status = document.getElementById('status');
+      campo.innerHTML = ''; bombas = []; abertos = 0; fim = false;
+      status.className = 'banner-status';
+      status.innerText = `Cuidado com as ${qtdBombas} bombas!`;
+
+      while (bombas.length < qtdBombas) {
+        const r = Math.floor(Math.random() * 64);
+        if (!bombas.includes(r)) bombas.push(r);
+      }
+
+      for (let i = 0; i < 64; i++) {
+        const div = document.createElement('div');
+        div.className = 'bloco';
+        div.onclick = () => clicar(i, div);
+        campo.appendChild(div);
+      }
+    }
+
+    function clicar(i, el) {
+      if (fim || el.classList.contains('aberto')) return;
+      el.classList.add('aberto');
+      const status = document.getElementById('status');
+
+      if (bombas.includes(i)) {
+        el.innerText = '💥';
+        fim = true;
+        status.className = 'banner-status erro';
+        status.innerText = '💥 BOOM! Você acertou uma bomba!';
+        return;
+      }
+
+      const vizinhos = [-9, -8, -7, -1, 1, 7, 8, 9].filter(d => {
+        const v = i + d;
+        return v >= 0 && v < 64 && Math.abs((i % 8) - (v % 8)) <= 1 && bombas.includes(v);
+      }).length;
+
+      el.innerText = vizinhos || '';
+      abertos++;
+      if (abertos === 64 - qtdBombas) {
+        fim = true;
+        status.className = 'banner-status';
+        status.innerText = '🏆 Vitória! Todo o campo foi limpo!';
+      }
+    }
+    iniciar();
+  </script>
+</body>
+</html>

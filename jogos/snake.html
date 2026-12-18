@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    canvas {
+      background: #161b22;
+      border: 4px solid #6200ea;
+      border-radius: 10px;
+      display: block;
+      margin: 10px auto;
+      max-width: 100%;
+    }
+    .controles-touch {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      justify-content: center;
+      margin: 10px auto;
+    }
+    .controles-touch button {
+      height: 48px;
+      background: #2d2d3a;
+      color: #fff;
+      border: 2px solid #6200ea;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🐍 Snake</h1>
+
+  <div class="seletor-dificuldade">
+    <button onclick="setNivel(160, this)">Fácil</button>
+    <button class="ativo" onclick="setNivel(110, this)">Normal</button>
+    <button onclick="setNivel(65, this)">Difícil</button>
+  </div>
+
+  <p>Pontos: <strong id="score">0</strong> | Recorde: <strong id="recorde">0</strong></p>
+  <div id="msg-snake" class="banner-status oculto"></div>
+
+  <canvas id="tela" width="300" height="300"></canvas>
+
+  <div class="controles-touch">
+    <div></div><button onclick="mudarDir('UP')">▲</button><div></div>
+    <button onclick="mudarDir('LEFT')">◀</button>
+    <button onclick="mudarDir('DOWN')">▼</button>
+    <button onclick="mudarDir('RIGHT')">▶</button>
+  </div>
+
+  <button class="botao" onclick="iniciar()">Reiniciar</button>
+
+  <script>
+    const canvas = document.getElementById('tela');
+    const ctx = canvas.getContext('2d');
+    const box = 15;
+
+    let snake = [];
+    let comida = { x: 0, y: 0 };
+    let dir = 'RIGHT';
+    let proximaDir = 'RIGHT';
+    let score = 0;
+    let jogo = null;
+    let tempoTick = 110;
+
+    let recorde = parseInt(localStorage.getItem('rec_snake') || '0', 10);
+    document.getElementById('recorde').innerText = recorde;
+
+    function setNivel(ms, btn) {
+      tempoTick = ms;
+      document.querySelectorAll('.seletor-dificuldade button').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo');
+      iniciar();
+    }
+
+    function mudarDir(nova) {
+      if (nova === 'LEFT' && dir !== 'RIGHT') proximaDir = 'LEFT';
+      if (nova === 'UP' && dir !== 'DOWN') proximaDir = 'UP';
+      if (nova === 'RIGHT' && dir !== 'LEFT') proximaDir = 'RIGHT';
+      if (nova === 'DOWN' && dir !== 'UP') proximaDir = 'DOWN';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+      }
+      if (e.key === 'ArrowLeft') mudarDir('LEFT');
+      if (e.key === 'ArrowUp') mudarDir('UP');
+      if (e.key === 'ArrowRight') mudarDir('RIGHT');
+      if (e.key === 'ArrowDown') mudarDir('DOWN');
+    });
+
+    function gerarComida() {
+      return {
+        x: Math.floor(Math.random() * 20) * box,
+        y: Math.floor(Math.random() * 20) * box
+      };
+    }
+
+    function iniciar() {
+      if (jogo) clearInterval(jogo);
+      document.getElementById('msg-snake').classList.add('oculto');
+
+      snake = [
+        { x: 10 * box, y: 10 * box },
+        { x: 9 * box, y: 10 * box },
+        { x: 8 * box, y: 10 * box }
+      ];
+
+      comida = gerarComida();
+      dir = 'RIGHT';
+      proximaDir = 'RIGHT';
+      score = 0;
+      document.getElementById('score').innerText = score;
+
+      jogo = setInterval(atualizar, tempoTick);
+    }
+
+    function atualizar() {
+      dir = proximaDir;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Desenha a maçã
+      ctx.fillStyle = '#ff5252';
+      ctx.beginPath();
+      ctx.arc(comida.x + box / 2, comida.y + box / 2, box / 2 - 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Desenha o corpo da cobra
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? '#00e676' : '#69f0ae';
+        ctx.fillRect(snake[i].x + 1, snake[i].y + 1, box - 2, box - 2);
+      }
+
+      // Pega a posição da cabeça
+      let headX = snake[0].x;
+      let headY = snake[0].y;
+
+      if (dir === 'LEFT') headX -= box;
+      if (dir === 'UP') headY -= box;
+      if (dir === 'RIGHT') headX += box;
+      if (dir === 'DOWN') headY += box;
+
+      // Atravessa paredes
+      if (headX < 0) headX = canvas.width - box;
+      if (headX >= canvas.width) headX = 0;
+      if (headY < 0) headY = canvas.height - box;
+      if (headY >= canvas.height) headY = 0;
+
+      // Verifica se comeu a maçã
+      if (headX === comida.x && headY === comida.y) {
+        score += 10;
+        document.getElementById('score').innerText = score;
+        if (score > recorde) {
+          recorde = score;
+          localStorage.setItem('rec_snake', recorde);
+          document.getElementById('recorde').innerText = recorde;
+        }
+        comida = gerarComida();
+      } else {
+        snake.pop();
+      }
+
+      // Verifica colisão apenas com o próprio corpo
+      const bateuCorpo = snake.some(parte => parte.x === headX && parte.y === headY);
+
+      if (bateuCorpo) {
+        clearInterval(jogo);
+        const msg = document.getElementById('msg-snake');
+        msg.innerText = `💥 Você mordeu a própria cauda! Pontuação: ${score} pts`;
+        msg.className = 'banner-status erro';
+        return;
+      }
+
+      snake.unshift({ x: headX, y: headY });
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

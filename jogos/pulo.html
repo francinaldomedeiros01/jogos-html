@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Pulo World - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .hud-pulo {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: #14141f;
+      border: 2px solid #35354a;
+      border-radius: 12px;
+      padding: 8px 14px;
+      margin: 8px auto;
+      max-width: 840px;
+      font-size: 0.88rem;
+    }
+    .lista-fases {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 840px;
+      margin: 6px auto;
+    }
+    .btn-mini {
+      background: #252536;
+      color: #fff;
+      border: 2px solid #42425c;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .btn-mini.ativo {
+      background: #6200ea;
+      border-color: #bb86fc;
+    }
+    .btn-mini:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .canvas-wrapper {
+      position: relative;
+      display: inline-block;
+      margin: 6px auto;
+    }
+    #gameCanvas {
+      border: 3px solid #424254;
+      border-radius: 12px;
+      background: #000;
+      max-width: 100%;
+    }
+    .modal-guarda-roupa {
+      position: absolute;
+      inset: 12px;
+      background: rgba(14, 14, 24, 0.96);
+      border: 2px solid #bb86fc;
+      border-radius: 12px;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 10;
+      text-align: left;
+    }
+    .grid-roupas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .card-roupa {
+      background: #1e1e2f;
+      border: 2px solid #35354a;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.8rem;
+    }
+    .card-roupa.lendaria {
+      border-color: #ffd600;
+    }
+    .card-roupa.equipada {
+      background: #2a1b4e;
+      border-color: #00e676;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🍄 Super Pulo World</h1>
+
+  <div class="hud-pulo">
+    <span>❤️ <strong id="vidas-txt">3</strong></span>
+    <span>🗺️ <strong id="nome-ilha">Terra</strong></span>
+    <span>🪙 <strong id="moedas-txt">0</strong></span>
+    <span>🔫 <strong id="arma-txt">Nenhuma</strong></span>
+    <span>🎒 Jetpack: <strong id="jet-txt">0%</strong></span>
+    <span>⚡ [Q]: <strong id="poder-txt">Pronto</strong></span>
+    <span>🏆 <strong id="recorde">0</strong></span>
+  </div>
+
+  <div id="banner-pulo" class="banner-status oculto"></div>
+  <div class="lista-fases" id="barra-ilhas"></div>
+
+  <div style="margin: 5px 0;">
+    <button class="btn-mini" onclick="alternarGuardaRoupa()">👕 Guarda-Roupa [R]</button>
+    <button class="btn-mini" onclick="ativarPoderRoupa()">⚡ Poder [Q]</button>
+    <button class="btn-mini" onclick="interagirVeiculo()">🚜 Entrar/Sair [E]</button>
+    <button class="btn-mini" onclick="atirarJogador()">🔥 Atirar [F]</button>
+    <button class="btn-mini" onclick="alternarClimaManual()">🌦️ Clima [V]</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="gameCanvas" width="840" height="360"></canvas>
+
+    <div id="painel-guarda-roupa" class="modal-guarda-roupa oculto">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:#bb86fc;">👕 Guarda-Roupa (Desbloqueie com Moedas)</h3>
+        <button class="btn-mini" onclick="alternarGuardaRoupa()">✖ Fechar</button>
+      </div>
+      <div id="lista-roupas-ui" class="grid-roupas"></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 6px;">
+    <button class="botao" id="t-esq">◀</button>
+    <button class="botao" id="t-dir">▶</button>
+    <button class="botao" id="t-baixo">▼ Túnel</button>
+    <button class="botao" id="t-pulo">PULAR / NADAR</button>
+  </div>
+
+  <script src="pulo.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Drift 2099 - Pocket Arcade</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .canvas-container {
+      position: relative;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    #corridaCanvas {
+      border: 3px solid #00e5ff;
+      border-radius: 14px;
+      background: #070b14;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.35);
+      max-width: 100%;
+    }
+    .legenda-corrida {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #b0bec5;
+    }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">◀ Voltar ao Console</a>
+  <h1>🏎️ Neon Drift 2099</h1>
+
+  <div class="canvas-container">
+    <canvas id="corridaCanvas" width="860" height="480"></canvas>
+  </div>
+
+  <div class="legenda-corrida">
+    <strong>W / ↑</strong> Acelerar &nbsp;|&nbsp;
+    <strong>S / ↓</strong> Frear &nbsp;|&nbsp;
+    <strong>A / D ou ◀ / ▶</strong> Esterçar &nbsp;|&nbsp;
+    <strong>Espaço / Shift</strong> Nitro &nbsp;|&nbsp;
+    <strong>R</strong> Reiniciar
+  </div>
+
+  <script src="corrida.js"></script>
+</body>
+</html>

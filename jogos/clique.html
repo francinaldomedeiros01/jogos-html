@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Clique Rápido</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    #btn-alvo { width: 180px; height: 180px; border-radius: 50%; font-size: 1.5rem; margin: 20px auto; display: block; background: #03dac6; color: #000; }
+    #btn-alvo:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <a href="../index.html" class="voltar">← Voltar ao Portal</a>
+  <h1>⚡ Clique Rápido</h1>
+  <p>Tempo restante: <strong id="tempo">10</strong>s | Pontos: <strong id="pontos">0</strong></p>
+  <button id="btn-alvo" class="botao" onclick="clicar()">CLIQUE AQUI!</button>
+  <button class="botao" onclick="reiniciar()">Zerar</button>
+
+  <script>
+    let pontos = 0, tempo = 10, timer = null, jogando = false;
+
+    function clicar() {
+      if (!jogando && tempo === 10) {
+        jogando = true;
+        timer = setInterval(() => {
+          tempo--;
+          document.getElementById('tempo').innerText = tempo;
+          if (tempo <= 0) {
+            clearInterval(timer); jogando = false;
+            alert(`Tempo esgotado! Você fez ${pontos} cliques!`);
+          }
+        }, 1000);
+      }
+      if (jogando) {
+        pontos++;
+        document.getElementById('pontos').innerText = pontos;
+      }
+    }
+
+    function reiniciar() {
+      clearInterval(timer); pontos = 0; tempo = 10; jogando = false;
+      document.getElementById('tempo').innerText = tempo;
+      document.getElementById('pontos').innerText = pontos;
+    }
+  </script>
+</body>
+</html>
